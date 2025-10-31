@@ -3,40 +3,49 @@ package com.pluralsight;
 import java.io.*;
 
 public class DealershipFileManager {
-    public static Dealership getDealership(String file){
-        try (BufferedReader bufReader = new BufferedReader(new FileReader("src/main/resources/CarDealerShip.CSV"))) {
-            String line = bufReader.readLine();
-            if(line == null) throw new IOException("Error reading file");
+    public static final String FILE_NAME = "src/main/resources/CarDealerShip.CSV";
 
-            String[] data = line.split("\\|");
-            Dealership dealership = new Dealership(data[0],data[1],data[2]);
 
-            while ((line = bufReader.readLine()) != null) {
-                String[] lines = line.split("\\|");
-                Vehicle vehicle = new Vehicle(Integer.parseInt(lines[0]), Integer.parseInt(lines[1]), lines[2], lines[3], lines[4], lines[5], Integer.parseInt(lines[6]), Double.parseDouble(lines[7]));
-                dealership.addVehicle(vehicle);
+    public static Dealership getDealership(){
+        Dealership dealership = null;
+
+        try {
+            BufferedReader bufReader = new BufferedReader(new FileReader(FILE_NAME));
+            String input;
+
+            while ((input = bufReader.readLine()) != null) {
+                String[] line = input.split("\\|");
+
+                if (line.length > 3) {
+                    dealership.addVehicle(new Vehicle(Integer.parseInt(line[0]), Integer.parseInt(line[1]),line[2],line[3],line[4],line[5], Integer.parseInt(line[6]),Double.parseDouble(line[7])));
+                }else {
+                    dealership = new Dealership(line[0],line[1],line[2]);
+                }
             }
-            return dealership;
-        }catch (IOException e){
-            System.out.println("Error reading file");
+
+        }catch(IOException e){
             e.printStackTrace();
         }
-        return null;
+
+        return dealership;
     }
 
     public static void SaveDealership(Dealership dealership){
-        try (BufferedWriter bufWriter = new BufferedWriter(new FileWriter("src/main/resources/CarDealerShip.CSV", true))) {
-            bufWriter.write(dealership.getName() + "|" + dealership.getAddress() + "|" + dealership.getPhone());
+        try {
+            BufferedWriter bufWriter = new BufferedWriter(new FileWriter(FILE_NAME, false));
+            bufWriter.write(String.format("%s|%s|s", dealership.getName(), dealership.getAddress(), dealership.getPhone()));
+            bufWriter.newLine();
 
-            for(Vehicle vehicle : dealership.getVehicles()){
-                bufWriter.write(vehicle.toFile());
+            for(Vehicle v : dealership.getAllVehicles()){
+                bufWriter.write(String.format("%d|%d|%s|%s|%s|%s|%d|%.2f",
+                        v.getVin(), v.getYear(), v.getMake(), v.getModel(), v.getType(), v.getColor(), v.getOdometer(), v.getPrice()));
             }
 
-        }catch (IOException e) {
-            System.out.println("Error saving to file");
+        }catch (IOException e){
             e.printStackTrace();
         }
-    }
+   }
+
 
 }
 
